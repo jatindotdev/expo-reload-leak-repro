@@ -2,7 +2,7 @@
 
 A blank Expo app that recreates its React instance in the same process, over and over, and measures native memory after each restart. Repro for [expo/expo#55464](https://github.com/expo/expo/issues/55464).
 
-Found in a production app, where a long-lived Android process ended in an out-of-memory abort after enough restarts.
+Found in an app I'm making, where a long-lived Android process ended in an out-of-memory abort after enough restarts.
 
 ## What it shows
 
