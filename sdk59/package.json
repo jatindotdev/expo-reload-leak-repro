@@ -1,0 +1,26 @@
+{
+  "name": "expo-55464-repro-sdk59",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.ts",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "android:release": "expo run:android --variant release --no-bundler",
+    "ios:release": "expo run:ios --configuration Release --no-bundler",
+    "fix": "node scripts/fix.mjs",
+    "measure": "scripts/measure.sh",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/ui": "59.0.4",
+    "expo": "59.0.4",
+    "expo-file-system": "59.0.3",
+    "expo-image": "59.0.3",
+    "react": "19.3.0",
+    "react-native": "0.89.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}

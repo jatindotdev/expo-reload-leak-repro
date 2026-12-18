@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "expo-55464",
+    "slug": "expo-55464",
+    "version": "1.0.0",
+    "scheme": "expo55464",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.example.expo55464"
+    },
+    "android": {
+      "package": "com.example.expo55464"
+    }
+  }
+}

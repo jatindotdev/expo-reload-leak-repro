@@ -1,0 +1,76 @@
+diff --git a/android/src/main/cpp/fabric/FabricComponentsRegistry.cpp b/android/src/main/cpp/fabric/FabricComponentsRegistry.cpp
+index 61a8f7fb5ec6c690a6bb19eccc2cc11239ee2793..633c3cec0068ca0ed87e2f642f5e0c41232705e4 100644
+--- a/android/src/main/cpp/fabric/FabricComponentsRegistry.cpp
++++ b/android/src/main/cpp/fabric/FabricComponentsRegistry.cpp
+@@ -6,11 +6,36 @@
+ #include <CoreComponentsRegistry.h>
+ #include <react/renderer/componentregistry/ComponentDescriptorProvider.h>
+ 
++#include <memory>
++#include <mutex>
++#include <string>
++#include <unordered_map>
++
+ namespace jni = facebook::jni;
+ namespace react = facebook::react;
+ 
+ namespace expo {
+ 
++namespace {
++
++// One flavor string per component name for the whole process, so the handle (its address)
++// is stable and the shared provider registry skips repeated registrations.
++std::shared_ptr<std::string const> internFlavor(const std::string &componentName) {
++  static std::mutex mutex;
++  static std::unordered_map<std::string, std::shared_ptr<std::string const>> flavors;
++
++  std::lock_guard lock(mutex);
++  auto it = flavors.find(componentName);
++  if (it != flavors.end()) {
++    return it->second;
++  }
++  auto flavor = std::make_shared<std::string const>(componentName);
++  flavors.emplace(componentName, flavor);
++  return flavor;
++}
++
++} // namespace
++
+ // static
+ void FabricComponentsRegistry::registerNatives() {
+   registerHybrid({
+@@ -42,7 +67,7 @@ void FabricComponentsRegistry::registerComponentsRegistry(
+   auto frontendConverterProvider = FrontendConverterProvider::instance();
+ 
+   for (size_t i = 0; i < size; ++i) {
+-    auto flavor = std::make_shared<std::string const>(componentNames->getElement(i)->toStdString());
++    auto flavor = internFlavor(componentNames->getElement(i)->toStdString());
+     auto componentName = react::ComponentName{flavor->c_str()};
+ 
+     std::unordered_map<std::string, std::shared_ptr<FrontendConverter>> propMap;
+diff --git a/android/src/main/java/expo/modules/kotlin/AppContext.kt b/android/src/main/java/expo/modules/kotlin/AppContext.kt
+index e0b9f46d0c52756e4401981e15eff942dab62e67..38230c0059e88279a460f90bc5965d9e3568b135 100644
+--- a/android/src/main/java/expo/modules/kotlin/AppContext.kt
++++ b/android/src/main/java/expo/modules/kotlin/AppContext.kt
+@@ -67,9 +67,10 @@ class AppContext(
+ 
+   private var hostWasDestroyed = false
+ 
+-  private val modulesQueueDispatcher = HandlerThread("expo.modules.AsyncFunctionQueue")
++  private val modulesQueueThread = HandlerThread("expo.modules.AsyncFunctionQueue")
+     .apply { start() }
+-    .looper.let { Handler(it) }
++
++  private val modulesQueueDispatcher = Handler(modulesQueueThread.looper)
+     .asCoroutineDispatcher()
+ 
+   /**
+@@ -295,6 +296,8 @@ class AppContext(
+       uiRuntime.deallocate()
+     }
+ 
++    modulesQueueThread.quitSafely()
++
+     logger.info("✅ AppContext was destroyed")
+   }
+ 

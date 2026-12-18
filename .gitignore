@@ -1,0 +1,29 @@
+# Dependencies and generated native projects
+node_modules/
+android/
+ios/
+.expo/
+dist/
+build/
+web-build/
+DerivedData/
+Pods/
+
+# Build output and logs
+*.apk
+*.aab
+*.ipa
+*.app/
+*.dSYM/
+*.log
+.DS_Store
+
+# Local settings
+.env
+.env.*
+*.local
+.npmrc
+
+# Issue drafts, not part of the repro
+new-issue.md
+comment-*.md

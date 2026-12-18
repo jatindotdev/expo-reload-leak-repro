@@ -1,0 +1,5 @@
+# React Native autolinking and CocoaPods expect a flat node_modules.
+nodeLinker: hoisted
+
+overrides:
+  expo-modules-core: 58.2.3
